@@ -1,776 +1,280 @@
+
 <!DOCTYPE html>
-<html>
-  <head>
-    <title>YouTube.com Clone</title>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeLearn - Learn to Code</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    <link rel="stylesheet" href="styles/general.css">
-    <link rel="stylesheet" href="styles/header.css">
-    <link rel="stylesheet" href="styles/video.css">
-    <link rel="stylesheet" href="styles/sidebar.css">
-    <link rel="shortcut icon" type="image/x-icon" href="image/favicon.ico">
-    
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f1f1;
+            color: #282a35;
+        }
 
+        /* Header */
+        header {
+            background: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
+        .logo {
+            color: #04AA6D;
+            font-size: 28px;
+            font-weight: bold;
+        }
 
-          
-  </head>
-  <body>
-    <header class="header">
-      <div class="left-section">
-        <img class="hamburger-menu" src="icons/hamburger-menu.svg">
-        <img class="youtube-logo" src="icons/youtube-logo.svg">
-      </div>
-      <div class="middle-section">
-        <input class="search-bar" type="text" placeholder="Search">
-        <button class="search-button">
-          <img class="search-icon" src="icons/search.svg">
-          <div class="tooltip">Search</div>
-        </button>
-        <!-- Put position absolute inside position relative -->
-        <button class="voice-search-button">
-          <img class="voice-search-icon" src="icons/voice-search-icon.svg">
-          <div class="tooltip">Search with your voice</div>
-        </button>
-      </div>
-      <div class="right-section">
-        <div class="upload-icon-container">
-          <img class="upload-icon" src="icons/upload.svg">
-          <div class="tooltip">Create</div>
-        </div>
-        <div class="youtube-apps-icon-container">
-          <img class="youtube-apps-icon" src="icons/youtube-apps.svg">
-          <div class="tooltip">YouTube Apps</div>
-        </div>
-        <div class="notifications-icon-container">
-          <img class="notifications-icon" src="icons/notifications.svg">
-          <div class="notifications-count">3</div>
-          <div class="tooltip">Notifications</div>
-        </div>
-        <img class="current-user-picture" src="channel-pictures/my-channel.jpeg">
-      </div>
+        .search {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            width: 230px;
+        }
+
+        /* Navigation */
+        nav {
+            background: #04AA6D;
+            display: flex;
+            overflow-x: auto;
+        }
+
+        nav a {
+            color: white;
+            padding: 15px 20px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        nav a:hover {
+            background: #059862;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        aside {
+            width: 230px;
+            background: #e7e9eb;
+            padding: 20px;
+            flex-shrink: 0;
+        }
+
+        aside h3 {
+            margin-bottom: 15px;
+        }
+
+        aside a {
+            display: block;
+            padding: 10px;
+            color: #282a35;
+            text-decoration: none;
+        }
+
+        aside a:hover {
+            background: #ccc;
+        }
+
+        /* Main content */
+        main {
+            flex: 1;
+            padding: 35px;
+            background: white;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            font-size: 17px;
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .start-btn {
+            background: #04AA6D;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .start-btn:hover {
+            background: #059862;
+        }
+
+        /* Course cards */
+        .courses {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .card {
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .card h2 {
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            margin-bottom: 20px;
+        }
+
+        .html-card {
+            background: #d9eee1;
+        }
+
+        .css-card {
+            background: #fff4a3;
+        }
+
+        .js-card {
+            background: #f3ecea;
+        }
+
+        .python-card {
+            background: #96d4d4;
+        }
+
+        .card button {
+            background: #282a35;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        footer {
+            background: #282a35;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            aside {
+                display: none;
+            }
+
+            .courses {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding: 20px;
+            }
+
+            .search {
+                width: 130px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">CodeLearn</div>
+        <input class="search" type="search"
+               placeholder="Search tutorials...">
     </header>
 
-    <nav class="sidebar">
-      <div class="sidebar-link">
-        <img src="icons/home.svg">
-        <div>Home</div>
-      </div>
-      <div class="sidebar-link">
-        <img src="icons/explore.svg">
-        <div>Explore</div>
-      </div>
-      <div class="sidebar-link">
-        <img src="icons/subscriptions.svg">
-        <div>Subscriptions</div>
-      </div>
-      <div class="sidebar-link">
-        <img src="icons/originals.svg">
-        <div>Originals</div>
-      </div>
-      <div class="sidebar-link">
-        <img src="icons/youtube-music.svg">
-        <div>YouTube Music</div>
-      </div>
-      <div class="sidebar-link">
-        <img src="icons/library.svg">
-        <div>Library</div>
-      </div>
+    <nav>
+        <a href="#">HTML</a>
+        <a href="#">CSS</a>
+        <a href="#">JavaScript</a>
+        <a href="#">SQL</a>
+        <a href="#">Python</a>
+        <a href="#">PHP</a>
+        <a href="#">Java</a>
     </nav>
 
-    <main>
-      <section class="video-grid">
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-1.webp">
-            <div class="video-time">14:20</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-1.jpeg">
+    <div class="container">
+
+        <aside>
+            <h3>HTML Tutorial</h3>
+            <a href="#">HTML Introduction</a>
+            <a href="#">HTML Editors</a>
+            <a href="#">HTML Elements</a>
+            <a href="#">HTML Attributes</a>
+            <a href="#">HTML Headings</a>
+            <a href="#">HTML Paragraphs</a>
+            <a href="#">HTML Links</a>
+            <a href="#">HTML Images</a>
+            <a href="#">HTML Tables</a>
+            <a href="#">HTML Forms</a>
+        </aside>
+
+        <main>
+            <h1>HTML Tutorial</h1>
+
+            <p class="description">
+                Learn HTML step by step and start building
+                your own websites today!
+            </p>
+
+            <button class="start-btn">
+                Start Learning
+            </button>
+
+            <div class="courses">
+
+                <div class="card html-card">
+                    <h2>HTML</h2>
+                    <p>Learn how to create web pages.</p>
+                    <button>Learn HTML</button>
+                </div>
+
+                <div class="card css-card">
+                    <h2>CSS</h2>
+                    <p>Learn how to style your websites.</p>
+                    <button>Learn CSS</button>
+                </div>
+
+                <div class="card js-card">
+                    <h2>JavaScript</h2>
+                    <p>Make your websites interactive.</p>
+                    <button>Learn JavaScript</button>
+                </div>
+
+                <div class="card python-card">
+                    <h2>Python</h2>
+                    <p>Learn programming with Python.</p>
+                    <button>Learn Python</button>
+                </div>
+
             </div>
-            <div class="video-info">
-              <p class="video-title">
-                Talking Tech and AI with Google CEO Sundar Pichai!
-              </p>
-              <p class="video-author">
-                Marques Brownlee
-              </p>
-              <p class="video-stats">
-                3.4M views &#183; 6 months ago
-              </p>
-            </div>
-          </div>
-        </div>
+        </main>
 
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-2.webp">
-            <div class="video-time">8:22</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-2.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                Try Not To Laugh Challenge #9
-              </p>
-              <p class="video-author">
-                Markiplier
-              </p>
-              <p class="video-stats">
-                19M views &#183; 4 years ago
-              </p>
-            </div>
-          </div>
-        </div>
+    </div>
 
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-3.webp">
-            <div class="video-time">9:13</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-3.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                Crazy Tik Toks Taken Moments Before DISASTER
-              </p>
-              <p class="video-author">
-                SSSniperWolf
-              </p>
-              <p class="video-stats">
-                12M views &#183; 1 year ago
-              </p>
-            </div>
-          </div>
-        </div>
+    <footer>
+        <p>© 2026 CodeLearn | Learn. Practice. Create.</p>
+    </footer>
 
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-4.webp">
-            <div class="video-time">22:09</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-4.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                The Simplest Math Problem No One Can Solve - Collatz Conjecture
-              </p>
-              <p class="video-author">
-                Veritasium
-              </p>
-              <p class="video-stats">
-                18M views &#183; 4 months ago
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-5.webp">
-            <div class="video-time">11:17</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-5.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                Kadane's Algorithm to Maximum Sum Subarray Problem
-              </p>
-              <p class="video-author">
-                CS Dojo
-              </p>
-              <p class="video-stats">
-                519K views &#183; 5 years ago
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-6.webp">
-            <div class="video-time">19:59</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-6.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                Anything You Can Fit In The Circle I’ll Pay For
-              </p>
-              <p class="video-author">
-                MrBeast
-              </p>
-              <p class="video-stats">
-                141M views &#183; 1 year ago
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-7.webp">
-            <div class="video-time">10:13</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-7.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                Why Planes Don't Fly Over Tibet
-              </p>
-              <p class="video-author">
-                RealLifeLore
-              </p>
-              <p class="video-stats">
-                6.6M views &#183; 1 year ago
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-8.webp">
-            <div class="video-time">7:12</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-8.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                Inside The World's Biggest Passenger Plane
-              </p>
-              <p class="video-author">
-                Tech Vision
-              </p>
-              <p class="video-stats">
-                3.7M views &#183; 10 months ago
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-9.webp">
-            <div class="video-time">13:17</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-9.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                The SECRET to Super Human STRENGTH
-              </p>
-              <p class="video-author">
-                ThenX
-              </p>
-              <p class="video-stats">
-                20M views &#183; 3 years ago
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-10.webp">
-            <div class="video-time">7:53</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-10.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                How The World's Largest Cruise Ship Makes 30,000 Meals Every Day
-              </p>
-              <p class="video-author">
-                Business Insider
-              </p>
-              <p class="video-stats">
-                14M views &#183; 1 year ago
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-11.webp">
-            <div class="video-time">4:10</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-11.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                Dubai's Crazy Underwater Train and Other Things #Only in Dubai
-              </p>
-              <p class="video-author">
-                Destination Tips
-              </p>
-              <p class="video-stats">
-                3M views &#183; 1 year ago
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="video-preview">
-          <div class="thumbnail-row">
-            <img class="thumbnail" src="thumbnails/thumbnail-12.webp">
-            <div class="video-time">4:51</div>
-          </div>
-          <div class="video-info-grid">
-            <div class="channel-picture">
-              <img class="profile-picture" src="channel-pictures/channel-12.jpeg">
-            </div>
-            <div class="video-info">
-              <p class="video-title">
-                What would happen if you didn’t drink water? - Mia Nacamulli
-              </p>
-              <p class="video-author">
-                TED-Ed
-              </p>
-              <p class="video-stats">
-                package com.abccollege.trackme;
-
-import android.content.ContentValues;
-import android.content.Context;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
-import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-
-import androidx.appcompat.app.AppCompatActivity;
-
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
-
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
-import java.util.Locale;
-
-// ---------- THE PAGE ----------
-public class MainActivity extends AppCompatActivity {
-
-    private String equipmentId = "";   // the device we just scanned
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-
-        DeviceDatabase database = new DeviceDatabase(this);
-
-        // Find everything on the page
-        Button scanButton = findViewById(R.id.scanButton);
-        LinearLayout form = findViewById(R.id.form);
-        TextView deviceText = findViewById(R.id.deviceText);
-        TextView dateText = findViewById(R.id.dateText);
-        EditText nameBox = findViewById(R.id.nameBox);
-        Button saveButton = findViewById(R.id.saveButton);
-        TextView messageText = findViewById(R.id.messageText);
-
-        // STEP 1: scan the QR code
-        scanButton.setOnClickListener(v -> {
-            form.setVisibility(View.GONE);
-            messageText.setText("");
-
-            GmsBarcodeScanning.getClient(this).startScan()
-                    .addOnSuccessListener(barcode -> {
-                        String scannedText = String.valueOf(barcode.getRawValue()).trim();
-
-                        if (database.deviceExists(scannedText)) {
-                            equipmentId = scannedText;
-                            deviceText.setText("Device: " + equipmentId);
-                            dateText.setText("Date borrowed: " + dateAfterMonths(0));
-                            nameBox.setText("");
-                            form.setVisibility(View.VISIBLE);
-                        } else {
-                            messageText.setText("Device not found: " + scannedText);
-                        }
-                    })
-                    .addOnFailureListener(error ->
-                            messageText.setText("Scanner is not ready. Wait a minute and try again."));
-        });
-
-        // STEP 2: type the name and save
-        saveButton.setOnClickListener(v -> {
-            String name = nameBox.getText().toString().trim();
-
-            if (name.isEmpty()) {
-                messageText.setText("Please write your name");
-            } else {
-                String today = dateAfterMonths(0);
-                String dueDate = dateAfterMonths(2);
-
-                database.signOut(equipmentId, name, today, dueDate);
-
-                form.setVisibility(View.GONE);
-                messageText.setText("Successfully! " + equipmentId
-                        + " is signed out. Due date is " + dueDate);
-            }
-        });
-    }
-
-    // 0 = today, 2 = two months from today
-    private String dateAfterMonths(int months) {
-        Calendar calendar = new GregorianCalendar();
-        calendar.add(Calendar.MONTH, months);
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(calendar.getTime());
-    }
-}
-
-// ---------- THE DATABASE (one table, saved inside the phone) ----------
-class DeviceDatabase extends SQLiteOpenHelper {
-
-    DeviceDatabase(Context context) {
-        super(context, "trackme_loans.db", null, 1);
-    }
-
-    // Runs only once, the first time the app needs the database
-    @Override
-    public void onCreate(SQLiteDatabase db) {
-        // The same columns as the Excel sheet
-        db.execSQL("CREATE TABLE loans ("
-                + "Firstname TEXT, "
-                + "equipment_id TEXT, "
-                + "date_borrowed TEXT, "
-                + "length_of_loan_in_months INTEGER, "
-                + "status TEXT, "
-                + "due_date TEXT, "
-                + "date_returned TEXT)");
-
-        // The same rows as the Excel sheet
-        db.execSQL("INSERT INTO loans VALUES ('Noura', 'tablet01', '2026-03-13', 2, 'returned', '2026-05-13', '2026-03-31')");
-        db.execSQL("INSERT INTO loans VALUES ('Huda', 'tablet02', '2026-03-14', 2, 'returned', '2026-05-14', '2026-04-02')");
-        db.execSQL("INSERT INTO loans VALUES ('Sara', 'tablet01', '2026-04-19', 2, 'out', '2026-06-19', NULL)");
-
-    }
-
-    @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Not needed for this simple app
-    }
-
-    // Is this device in our table?
-    boolean deviceExists(String id) {
-        Cursor cursor = getReadableDatabase().rawQuery(
-                "SELECT equipment_id FROM loans WHERE equipment_id = ?", new String[]{id});
-        boolean found = cursor.moveToFirst();
-        cursor.close();
-        return found;
-    }
-
-    // Add a new row for this loan (loan_id gets the next number by itself)
-    void signOut(String id, String name, String borrowed, String due) {
-        ContentValues values = new ContentValues();
-        values.put("Firstname", name);
-        values.put("equipment_id", id);
-        values.put("date_borrowed", borrowed);
-        values.put("length_of_loan_in_months", 2);
-        values.put("status", "out");
-        values.put("due_date", due);
-        getWritableDatabase().insertOrThrow("loans", null, values);
-    }
-}
-
-image.png
-
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <Button
-            android:id="@+id/scanButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Scan QR code"
-            android:textSize="22sp" />
-
-        <!-- Hidden until a device is scanned -->
-        <LinearLayout
-            android:id="@+id/form"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/deviceText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="26sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/dateText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textSize="20sp" />
-
-            <EditText
-                android:id="@+id/nameBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:hint="Write your name"
-                android:inputType="textPersonName"
-                android:textSize="22sp" />
-
-            <Button
-                android:id="@+id/saveButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Save"
-                android:textSize="22sp" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/messageText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:textSize="22sp" />
-    </LinearLayout>
-</ScrollView>
-
-
-
-
-
-package com.abccollege.trackme;
-
-import android.database.Cursor;
-import android.os.Bundle;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.TextView;
-
-import androidx.appcompat.app.AppCompatActivity;
-
-// ---------- THE QUERIES PAGE ----------
-public class TableActivity extends AppCompatActivity {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_table);
-
-        // Query 1: Who had tablet01 on loan on 20 March
-        showResult(R.id.result1,
-                "SELECT Firstname FROM loans "
-                        + "WHERE equipment_id = 'tablet01' "
-                        + "AND date_borrowed <= '2026-03-20' "
-                        + "AND (date_returned IS NULL OR date_returned > '2026-03-20')");
-
-        // Query 2: What equipment is out on loan on 1 April
-        showResult(R.id.result2,
-                "SELECT DISTINCT equipment_id FROM loans "
-                        + "WHERE date_borrowed <= '2026-04-01' "
-                        + "AND (date_returned IS NULL OR date_returned > '2026-04-01')");
-
-        // Query 3: Equipment, users and dates due for return in May
-        showResult(R.id.result3,
-                "SELECT equipment_id, Firstname, due_date FROM loans "
-                        + "WHERE due_date LIKE '2026-05-%' "
-                        + "ORDER BY due_date");
-
-        // Query 4: Write a device name and press Enter to see its loans
-        EditText deviceBox = findViewById(R.id.deviceBox);
-        Button enterButton = findViewById(R.id.enterButton);
-
-        enterButton.setOnClickListener(v -> {
-            String device = deviceBox.getText().toString().trim();
-
-            showResult(R.id.result4,
-                    "SELECT Firstname, date_borrowed, status FROM loans "
-                            + "WHERE equipment_id LIKE ?", device);
-        });
-    }
-
-    // Run one query and write its result on the page
-    // Each ? in the query is replaced by one of the values
-    private void showResult(int textId, String sql, String... values) {
-        DeviceDatabase database = new DeviceDatabase(this);
-        Cursor cursor = database.getReadableDatabase().rawQuery(sql, values);
-
-        String result = "";
-        while (cursor.moveToNext()) {
-            // One line for each row, like: tablet01, Noura, 2026-05-13
-            String line = cursor.getString(0);
-            for (int i = 1; i < cursor.getColumnCount(); i++) {
-                line += ", " + cursor.getString(i);
-            }
-            result += line + "\n";
-        }
-
-        if (result.isEmpty()) {
-            result = "No results";
-        }
-
-        TextView resultText = findViewById(textId);
-        resultText.setText(result.trim());
-
-        cursor.close();
-        database.close();
-    }
-}
-image.png
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Query 1 result"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/result1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="18sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Query 2 result"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/result2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="18sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Query 3 result"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/result3"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="18sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Query 4 result"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/deviceBox"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="Device name"
-                android:inputType="text"
-                android:textSize="18sp" />
-
-            <Button
-                android:id="@+id/enterButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Enter" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/result4"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="18sp" />
-    </LinearLayout>
-</ScrollView>
-
-# @everyone 
-
-```
-
-Import:
-import android.content.Intent;
-
-
-Declares:
-Button queryButton = findViewById(R.id.queryButton);
-
-
-Under The First (Oncreate):
-queryButton.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, TableActivity.class);
-            startActivity(intent);
-        });
-```
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </body>
+</body>
 </html>
