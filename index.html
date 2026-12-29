@@ -12,6 +12,423 @@
     <link rel="stylesheet" href="styles/video.css">
     <link rel="stylesheet" href="styles/sidebar.css">
     <link rel="shortcut icon" type="image/x-icon" href="image/favicon.ico">
+    
+
+
+package com.abccollege.trackme;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+import java.util.Locale;
+
+// ---------- THE PAGE ----------
+public class MainActivity extends AppCompatActivity {
+
+    private String equipmentId = "";   // the device we just scanned
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        DeviceDatabase database = new DeviceDatabase(this);
+
+        // Find everything on the page
+        Button scanButton = findViewById(R.id.scanButton);
+        LinearLayout form = findViewById(R.id.form);
+        TextView deviceText = findViewById(R.id.deviceText);
+        TextView dateText = findViewById(R.id.dateText);
+        EditText nameBox = findViewById(R.id.nameBox);
+        Button saveButton = findViewById(R.id.saveButton);
+        TextView messageText = findViewById(R.id.messageText);
+
+        // STEP 1: scan the QR code
+        scanButton.setOnClickListener(v -> {
+            form.setVisibility(View.GONE);
+            messageText.setText("");
+
+            GmsBarcodeScanning.getClient(this).startScan()
+                    .addOnSuccessListener(barcode -> {
+                        String scannedText = String.valueOf(barcode.getRawValue()).trim();
+
+                        if (database.deviceExists(scannedText)) {
+                            equipmentId = scannedText;
+                            deviceText.setText("Device: " + equipmentId);
+                            dateText.setText("Date borrowed: " + dateAfterMonths(0));
+                            nameBox.setText("");
+                            form.setVisibility(View.VISIBLE);
+                        } else {
+                            messageText.setText("Device not found: " + scannedText);
+                        }
+                    })
+                    .addOnFailureListener(error ->
+                            messageText.setText("Scanner is not ready. Wait a minute and try again."));
+        });
+
+        // STEP 2: type the name and save
+        saveButton.setOnClickListener(v -> {
+            String name = nameBox.getText().toString().trim();
+
+            if (name.isEmpty()) {
+                messageText.setText("Please write your name");
+            } else {
+                String today = dateAfterMonths(0);
+                String dueDate = dateAfterMonths(2);
+
+                database.signOut(equipmentId, name, today, dueDate);
+
+                form.setVisibility(View.GONE);
+                messageText.setText("Successfully! " + equipmentId
+                        + " is signed out. Due date is " + dueDate);
+            }
+        });
+    }
+
+    // 0 = today, 2 = two months from today
+    private String dateAfterMonths(int months) {
+        Calendar calendar = new GregorianCalendar();
+        calendar.add(Calendar.MONTH, months);
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(calendar.getTime());
+    }
+}
+
+// ---------- THE DATABASE (one table, saved inside the phone) ----------
+class DeviceDatabase extends SQLiteOpenHelper {
+
+    DeviceDatabase(Context context) {
+        super(context, "trackme_loans.db", null, 1);
+    }
+
+    // Runs only once, the first time the app needs the database
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        // The same columns as the Excel sheet
+        db.execSQL("CREATE TABLE loans ("
+                + "Firstname TEXT, "
+                + "equipment_id TEXT, "
+                + "date_borrowed TEXT, "
+                + "length_of_loan_in_months INTEGER, "
+                + "status TEXT, "
+                + "due_date TEXT, "
+                + "date_returned TEXT)");
+
+        // The same rows as the Excel sheet
+        db.execSQL("INSERT INTO loans VALUES ('Noura', 'tablet01', '2026-03-13', 2, 'returned', '2026-05-13', '2026-03-31')");
+        db.execSQL("INSERT INTO loans VALUES ('Huda', 'tablet02', '2026-03-14', 2, 'returned', '2026-05-14', '2026-04-02')");
+        db.execSQL("INSERT INTO loans VALUES ('Sara', 'tablet01', '2026-04-19', 2, 'out', '2026-06-19', NULL)");
+
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // Not needed for this simple app
+    }
+
+    // Is this device in our table?
+    boolean deviceExists(String id) {
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT equipment_id FROM loans WHERE equipment_id = ?", new String[]{id});
+        boolean found = cursor.moveToFirst();
+        cursor.close();
+        return found;
+    }
+
+    // Add a new row for this loan (loan_id gets the next number by itself)
+    void signOut(String id, String name, String borrowed, String due) {
+        ContentValues values = new ContentValues();
+        values.put("Firstname", name);
+        values.put("equipment_id", id);
+        values.put("date_borrowed", borrowed);
+        values.put("length_of_loan_in_months", 2);
+        values.put("status", "out");
+        values.put("due_date", due);
+        getWritableDatabase().insertOrThrow("loans", null, values);
+    }
+}
+
+image.png
+
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <Button
+            android:id="@+id/scanButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Scan QR code"
+            android:textSize="22sp" />
+
+        <!-- Hidden until a device is scanned -->
+        <LinearLayout
+            android:id="@+id/form"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/deviceText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/dateText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="20sp" />
+
+            <EditText
+                android:id="@+id/nameBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="Write your name"
+                android:inputType="textPersonName"
+                android:textSize="22sp" />
+
+            <Button
+                android:id="@+id/saveButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Save"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/messageText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:textSize="22sp" />
+    </LinearLayout>
+</ScrollView>
+
+
+
+
+
+package com.abccollege.trackme;
+
+import android.database.Cursor;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+// ---------- THE QUERIES PAGE ----------
+public class TableActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_table);
+
+        // Query 1: Who had tablet01 on loan on 20 March
+        showResult(R.id.result1,
+                "SELECT Firstname FROM loans "
+                        + "WHERE equipment_id = 'tablet01' "
+                        + "AND date_borrowed <= '2026-03-20' "
+                        + "AND (date_returned IS NULL OR date_returned > '2026-03-20')");
+
+        // Query 2: What equipment is out on loan on 1 April
+        showResult(R.id.result2,
+                "SELECT DISTINCT equipment_id FROM loans "
+                        + "WHERE date_borrowed <= '2026-04-01' "
+                        + "AND (date_returned IS NULL OR date_returned > '2026-04-01')");
+
+        // Query 3: Equipment, users and dates due for return in May
+        showResult(R.id.result3,
+                "SELECT equipment_id, Firstname, due_date FROM loans "
+                        + "WHERE due_date LIKE '2026-05-%' "
+                        + "ORDER BY due_date");
+
+        // Query 4: Write a device name and press Enter to see its loans
+        EditText deviceBox = findViewById(R.id.deviceBox);
+        Button enterButton = findViewById(R.id.enterButton);
+
+        enterButton.setOnClickListener(v -> {
+            String device = deviceBox.getText().toString().trim();
+
+            showResult(R.id.result4,
+                    "SELECT Firstname, date_borrowed, status FROM loans "
+                            + "WHERE equipment_id LIKE ?", device);
+        });
+    }
+
+    // Run one query and write its result on the page
+    // Each ? in the query is replaced by one of the values
+    private void showResult(int textId, String sql, String... values) {
+        DeviceDatabase database = new DeviceDatabase(this);
+        Cursor cursor = database.getReadableDatabase().rawQuery(sql, values);
+
+        String result = "";
+        while (cursor.moveToNext()) {
+            // One line for each row, like: tablet01, Noura, 2026-05-13
+            String line = cursor.getString(0);
+            for (int i = 1; i < cursor.getColumnCount(); i++) {
+                line += ", " + cursor.getString(i);
+            }
+            result += line + "\n";
+        }
+
+        if (result.isEmpty()) {
+            result = "No results";
+        }
+
+        TextView resultText = findViewById(textId);
+        resultText.setText(result.trim());
+
+        cursor.close();
+        database.close();
+    }
+}
+image.png
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Query 1 result"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/result1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Query 2 result"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/result2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Query 3 result"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/result3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Query 4 result"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/deviceBox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Device name"
+                android:inputType="text"
+                android:textSize="18sp" />
+
+            <Button
+                android:id="@+id/enterButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Enter" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/result4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="18sp" />
+    </LinearLayout>
+</ScrollView>
+
+# @everyone 
+
+```
+
+Import:
+import android.content.Intent;
+
+
+Declares:
+Button queryButton = findViewById(R.id.queryButton);
+
+
+Under The First (Oncreate):
+queryButton.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, TableActivity.class);
+            startActivity(intent);
+        });
+```
+          
   </head>
   <body>
     <header class="header">
